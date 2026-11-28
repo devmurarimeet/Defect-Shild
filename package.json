@@ -1,0 +1,22 @@
+{
+  "name": "defect-shield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Defect Shield - AI-Powered Software Debugging & Defect Management Platform",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c teal,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "test:e2e": "playwright test",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^9.1.2"
+  }
+}
