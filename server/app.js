@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import env from './config/env.js';
@@ -53,6 +56,18 @@ app.use('/api/v1/ai', aiRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/history', historyRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
+
+if (env.NODE_ENV === 'production') {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const clientDistDir = path.resolve(__dirname, '..', 'client', 'dist');
+  const indexHtmlPath = path.join(clientDistDir, 'index.html');
+  if (fs.existsSync(indexHtmlPath)) {
+    app.use(express.static(clientDistDir));
+    app.get(/^\/(?!api\/).*/, (_req, res) => {
+      res.sendFile(indexHtmlPath);
+    });
+  }
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
