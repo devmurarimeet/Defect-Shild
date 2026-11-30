@@ -106,6 +106,7 @@ export default function ErrorHistoryPage() {
                     </button>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {item.isDemo && <Badge tone="orange">Demo Data</Badge>}
                     <Badge tone="accent">{item.type.replace('_', ' ')}</Badge>
                     <Badge tone="neutral">{item.language}</Badge>
                     <Badge tone={item.severity}>{item.severity}</Badge>

@@ -8,6 +8,15 @@ import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { parsePagination, escapeRegex } from '../utils/pagination.js';
 import { logActivity } from '../utils/audit.js';
+import { seedWorkspaceForUser } from '../seed/seedDemoData.js';
+
+export const seedMyDemoData = asyncHandler(async (req, res) => {
+  const result = await seedWorkspaceForUser({ ownerId: req.user._id, manageConnection: false });
+  res.status(201).json({
+    success: true,
+    data: result,
+  });
+});
 
 export const listProjects = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);

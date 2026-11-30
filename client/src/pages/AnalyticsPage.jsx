@@ -14,7 +14,7 @@ import {
 import api from '../services/api';
 import { PageHeader, Card, Skeleton, ErrorBanner } from '../components/common/UI';
 
-const COLORS = ['#14B8A6', '#22D3EE', '#3B82F6', '#F59E0B', '#EF4444', '#22C55E'];
+const COLORS = ['#7138E8', '#9B6DFF', '#FF851B', '#16A34A', '#EF4444', '#171A3B'];
 
 export default function AnalyticsPage() {
   const { data, isLoading, error, refetch } = useQuery({
@@ -49,7 +49,7 @@ export default function AnalyticsPage() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="count" fill="#14B8A6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="#7138E8" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

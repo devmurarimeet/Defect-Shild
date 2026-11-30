@@ -4,7 +4,7 @@ import { ArrowLeft, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import { PageHeader, Card, Badge, Button, Skeleton, ErrorBanner, CopyButton } from '../components/common/UI';
 
-const STATUSES = ['Open', 'In Progress', 'Fixed', 'Verified', 'Closed'];
+const STATUSES = ['Open', 'In Progress', 'Fixed', 'Resolved', 'Verified', 'Closed'];
 
 export default function BugDetailPage() {
   const { id } = useParams();
@@ -65,9 +65,14 @@ export default function BugDetailPage() {
         }
       />
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {bug.bugCode && <Badge tone="accent">{bug.bugCode}</Badge>}
         <Badge tone={bug.severity}>{bug.severity}</Badge>
         <Badge tone={bug.status}>{bug.status}</Badge>
+        {bug.category && <Badge tone="neutral">{bug.category}</Badge>}
+        {bug.assignedTo && (
+          <span className="text-xs text-[var(--text-secondary)]">Assigned: <strong>{bug.assignedTo}</strong></span>
+        )}
         <span className="text-xs font-mono text-[var(--text-secondary)]">
           Logged {new Date(bug.createdAt).toLocaleString()}
         </span>

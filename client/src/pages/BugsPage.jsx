@@ -17,7 +17,7 @@ import {
 } from '../components/common/UI';
 
 const SEVERITIES = ['Critical', 'High', 'Medium', 'Low'];
-const STATUSES = ['Open', 'In Progress', 'Fixed', 'Verified', 'Closed'];
+const STATUSES = ['Open', 'In Progress', 'Fixed', 'Resolved', 'Verified', 'Closed'];
 
 export default function BugsPage() {
   const queryClient = useQueryClient();
@@ -154,14 +154,19 @@ export default function BugsPage() {
               {bugs.map((b) => (
                 <tr key={b._id} className="hover:bg-[var(--bg-secondary)]/40">
                   <td className="py-3 px-4">
-                    <Link to={`/app/bugs/${b._id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]">
-                      {b.title}
-                    </Link>
-                    {b.errorMessage && (
-                      <p className="text-xs font-mono text-[var(--text-secondary)] truncate max-w-md mt-0.5">
-                        {b.errorMessage}
-                      </p>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {b.bugCode && (
+                        <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] text-[#7138E8]">
+                          {b.bugCode}
+                        </span>
+                      )}
+                      <Link to={`/app/bugs/${b._id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]">
+                        {b.title}
+                      </Link>
+                    </div>
+                    <p className="text-xs font-mono text-[var(--text-secondary)] truncate max-w-md mt-0.5">
+                      {b.category ? `${b.category}${b.assignedTo ? ` · ${b.assignedTo}` : ''}` : b.errorMessage}
+                    </p>
                   </td>
                   <td className="py-3 px-4 text-xs text-[var(--text-secondary)]">
                     {b.project?.name || '—'}

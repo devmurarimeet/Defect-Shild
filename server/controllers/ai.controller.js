@@ -181,6 +181,7 @@ export const generateTestCases = asyncHandler(async (req, res) => {
       framework: req.body.framework,
       sourceCode: req.body.code,
       unitTestSuiteCode: result.unitTestSuiteCode,
+      executionStatus: result.executionStatus || 'Generated Tests – Not Executed',
       cases: result.cases,
     }),
     AIAnalysis.create({
@@ -228,8 +229,8 @@ export const analyzeScreenshot = asyncHandler(async (req, res) => {
     owner: req.user._id,
     project: project?._id || null,
     type: 'screenshot_analysis',
-    language: result.detectedEnvironment || 'Unknown',
-    title: `Screenshot: ${result.extractedError.slice(0, 80)}`,
+    language: String(result.detectedEnvironment || 'Unknown').slice(0, 80),
+    title: `Screenshot: ${String(result.extractedError || '').slice(0, 140)}`,
     inputPayload: {
       fileName: req.file.originalname,
       mimeType: req.file.mimetype,
@@ -239,7 +240,7 @@ export const analyzeScreenshot = asyncHandler(async (req, res) => {
     result,
     confidence: 85,
     severity: result.severity,
-    errorCategory: result.detectedEnvironment || 'Screenshot OCR',
+    errorCategory: String(result.detectedEnvironment || 'Screenshot OCR').slice(0, 80),
   });
 
   await logActivity({

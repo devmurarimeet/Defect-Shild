@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
@@ -24,9 +24,17 @@ import api from '../services/api';
 import { Card, PageHeader, Button, Badge, Skeleton, ErrorBanner, EmptyState } from '../components/common/UI';
 
 export default function DashboardPage() {
+  const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['dashboard-overview'],
     queryFn: async () => (await api.get('/analytics/overview')).data.data,
+  });
+
+  const loadDemoMutation = useMutation({
+    mutationFn: () => api.post('/projects/seed-demo'),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+    },
   });
 
   if (isLoading) {
@@ -53,12 +61,12 @@ export default function DashboardPage() {
   const { kpis, severityDistribution, weeklyTrends, recentActivity, recentProjects } = data;
 
   const metricCards = [
-    { label: 'Total Projects', value: kpis.totalProjects, icon: FolderGit2, tone: 'text-[var(--accent-secondary)]' },
-    { label: 'Total Bugs', value: kpis.totalBugs, icon: Bug, tone: 'text-[var(--text-primary)]' },
-    { label: 'Open Bugs', value: kpis.openBugs, icon: Clock, tone: 'text-[var(--status-info)]' },
-    { label: 'Resolved Bugs', value: kpis.resolvedBugs, icon: CheckCircle2, tone: 'text-[var(--status-success)]' },
-    { label: 'Critical Defects', value: kpis.criticalDefects, icon: AlertOctagon, tone: 'text-[var(--status-critical)]' },
-    { label: 'Resolution Rate', value: `${kpis.resolutionRate}%`, icon: Sparkles, tone: 'text-[var(--accent-primary)]' },
+    { label: 'Total Projects', value: kpis.totalProjects, icon: FolderGit2, tone: 'text-[#7138E8]' },
+    { label: 'Open Bugs', value: kpis.openBugs, icon: Clock, tone: 'text-[#9B6DFF]' },
+    { label: 'Resolved Bugs', value: kpis.resolvedBugs, icon: CheckCircle2, tone: 'text-[#16A34A]' },
+    { label: 'Critical Issues', value: kpis.criticalDefects, icon: AlertOctagon, tone: 'text-[#EF4444]' },
+    { label: 'Test Coverage', value: `${kpis.testPassRate || 0}%`, icon: Sparkles, tone: 'text-[#7138E8]' },
+    { label: 'Code Quality', value: `${kpis.avgCodeQuality || 0}/100`, icon: Bug, tone: 'text-[#FF851B]' },
   ];
 
   return (
@@ -67,12 +75,23 @@ export default function DashboardPage() {
         title="Developer Dashboard"
         subtitle="Real-time defect metrics, project health, and AI debugging activity."
         actions={
-          <Link to="/app/analyzer">
-            <Button>
-              <Sparkles className="w-4 h-4" />
-              <span>Quick AI Analysis</span>
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            {kpis.totalProjects === 0 && (
+              <Button
+                variant="secondary"
+                disabled={loadDemoMutation.isPending}
+                onClick={() => loadDemoMutation.mutate()}
+              >
+                <span>{loadDemoMutation.isPending ? 'Loading Demo...' : 'Load Sample Demo Data'}</span>
+              </Button>
+            )}
+            <Link to="/app/analyzer">
+              <Button>
+                <Sparkles className="w-4 h-4" />
+                <span>Quick AI Analysis</span>
+              </Button>
+            </Link>
+          </div>
         }
       />
 
@@ -113,8 +132,8 @@ export default function DashboardPage() {
                     fontSize: '12px',
                   }}
                 />
-                <Area type="monotone" dataKey="reported" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} name="Reported" />
-                <Area type="monotone" dataKey="resolved" stroke="#14B8A6" fill="#14B8A6" fillOpacity={0.2} name="Resolved" />
+                <Area type="monotone" dataKey="reported" stroke="#FF851B" fill="#FF851B" fillOpacity={0.16} name="Reported" />
+                <Area type="monotone" dataKey="resolved" stroke="#7138E8" fill="#7138E8" fillOpacity={0.18} name="Resolved" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -139,7 +158,7 @@ export default function DashboardPage() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="count" fill="#22D3EE" radius={[4, 4, 0, 0]} name="Bugs" />
+                <Bar dataKey="count" fill="#7138E8" radius={[6, 6, 0, 0]} name="Bugs" />
               </BarChart>
             </ResponsiveContainer>
           </div>

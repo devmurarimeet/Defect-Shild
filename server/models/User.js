@@ -28,6 +28,31 @@ const userSchema = new mongoose.Schema(
       enum: ['developer', 'admin'],
       default: 'developer',
     },
+    jobTitle: {
+      type: String,
+      trim: true,
+      default: 'Developer',
+    },
+    initials: {
+      type: String,
+      trim: true,
+      maxlength: 4,
+      default: '',
+    },
+    accountStatus: {
+      type: String,
+      enum: ['Active', 'Inactive'],
+      default: 'Active',
+    },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    lastActiveAt: {
+      type: Date,
+      default: Date.now,
+    },
     isEmailVerified: {
       type: Boolean,
       default: false,

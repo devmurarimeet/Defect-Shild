@@ -12,6 +12,11 @@ const singleTestCaseSchema = new mongoose.Schema(
     input: { type: String, required: true },
     expectedOutput: { type: String, required: true },
     testCode: { type: String, required: true },
+    testId: { type: String, default: '' },
+    actualResult: { type: String, default: '' },
+    status: { type: String, enum: ['Passed', 'Failed', 'Pending', 'Not Executed'], default: 'Not Executed' },
+    defectDetected: { type: Boolean, default: false },
+    ambiguityNote: { type: String, default: '' },
   },
   { _id: false }
 );
@@ -55,9 +60,18 @@ const testCaseSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    executionStatus: {
+      type: String,
+      default: 'Generated Tests – Not Executed',
+    },
     cases: {
       type: [singleTestCaseSchema],
       default: [],
+    },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
   },
   {

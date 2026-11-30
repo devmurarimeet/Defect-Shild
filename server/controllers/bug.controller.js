@@ -5,7 +5,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { parsePagination, escapeRegex } from '../utils/pagination.js';
 import { logActivity, createNotification } from '../utils/audit.js';
 
-const RESOLVED_STATUSES = new Set(['Fixed', 'Verified', 'Closed']);
+const RESOLVED_STATUSES = new Set(['Fixed', 'Resolved', 'Verified', 'Closed']);
 
 export const listBugs = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);

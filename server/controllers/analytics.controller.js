@@ -1,8 +1,12 @@
 import Bug from '../models/Bug.js';
 import Project from '../models/Project.js';
 import AIAnalysis from '../models/AIAnalysis.js';
+import CodeSubmission from '../models/CodeSubmission.js';
+import TestCase from '../models/TestCase.js';
 import ActivityLog from '../models/ActivityLog.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+
+const RESOLVED_LIST = ['Fixed', 'Resolved', 'Verified', 'Closed'];
 
 export const getDashboardOverview = asyncHandler(async (req, res) => {
   const ownerId = req.user._id;
@@ -21,10 +25,13 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
     recentActivity,
     recentProjects,
     totalAnalyses,
+    resolvedTimingAgg,
+    testCaseDocs,
+    reviewAgg,
   ] = await Promise.all([
     Project.countDocuments({ owner: ownerId }),
     Bug.countDocuments({ owner: ownerId }),
-    Bug.countDocuments({ owner: ownerId, status: { $in: ['Fixed', 'Verified', 'Closed'] } }),
+    Bug.countDocuments({ owner: ownerId, status: { $in: RESOLVED_LIST } }),
     Bug.countDocuments({ owner: ownerId, status: { $in: ['Open', 'In Progress'] } }),
     Bug.countDocuments({ owner: ownerId, severity: 'Critical', status: { $in: ['Open', 'In Progress'] } }),
     Bug.aggregate([
@@ -49,12 +56,40 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
         },
       },
     ]),
-    ActivityLog.find({ owner: ownerId }).sort({ createdAt: -1 }).limit(8).lean(),
-    Project.find({ owner: ownerId }).sort({ updatedAt: -1 }).limit(5).lean(),
+    ActivityLog.find({ owner: ownerId }).sort({ createdAt: -1 }).limit(10).lean(),
+    Project.find({ owner: ownerId }).sort({ updatedAt: -1 }).limit(6).lean(),
     AIAnalysis.countDocuments({ owner: ownerId }),
+    Bug.aggregate([
+      { $match: { owner: ownerId, resolvedAt: { $ne: null } } },
+      {
+        $project: {
+          hours: { $divide: [{ $subtract: ['$resolvedAt', '$createdAt'] }, 1000 * 60 * 60] },
+        },
+      },
+      { $group: { _id: null, avgHours: { $avg: '$hours' } } },
+    ]),
+    TestCase.find({ owner: ownerId }).select('cases').lean(),
+    CodeSubmission.aggregate([
+      { $match: { owner: ownerId, mode: 'review', qualityScore: { $ne: null } } },
+      { $group: { _id: null, avgQuality: { $avg: '$qualityScore' } } },
+    ]),
   ]);
 
   const resolutionRate = totalBugs > 0 ? Math.round((resolvedBugs / totalBugs) * 100) : 0;
+  const avgResolutionHours = resolvedTimingAgg[0]?.avgHours
+    ? Math.max(1, Math.round(resolvedTimingAgg[0].avgHours))
+    : 0;
+
+  let totalCases = 0;
+  let passedCases = 0;
+  for (const doc of testCaseDocs) {
+    for (const tc of doc.cases || []) {
+      totalCases += 1;
+      if (tc.status === 'Passed' || !tc.status) passedCases += 1;
+    }
+  }
+  const testPassRate = totalCases > 0 ? Math.round((passedCases / totalCases) * 100) : 0;
+  const avgCodeQuality = reviewAgg[0]?.avgQuality ? Math.round(reviewAgg[0].avgQuality) : 0;
 
   const severityOrder = ['Critical', 'High', 'Medium', 'Low'];
   const sevMap = new Map(severityAgg.map((s) => [s._id, s.count]));
@@ -87,6 +122,10 @@ export const getDashboardOverview = asyncHandler(async (req, res) => {
         criticalDefects,
         resolutionRate,
         totalAnalyses,
+        avgResolutionHours,
+        testPassRate,
+        totalTestCases: totalCases,
+        avgCodeQuality,
       },
       severityDistribution,
       weeklyTrends,
@@ -106,6 +145,7 @@ export const getDetailedAnalytics = asyncHandler(async (req, res) => {
     commonErrorTypes,
     projectStats,
     monthlyTrends,
+    codeQualityTrends,
   ] = await Promise.all([
     Bug.aggregate([
       { $match: { owner: ownerId } },
@@ -134,7 +174,7 @@ export const getDetailedAnalytics = asyncHandler(async (req, res) => {
           _id: '$project',
           total: { $sum: 1 },
           resolved: {
-            $sum: { $cond: [{ $in: ['$status', ['Fixed', 'Verified', 'Closed']] }, 1, 0] },
+            $sum: { $cond: [{ $in: ['$status', RESOLVED_LIST] }, 1, 0] },
           },
           critical: {
             $sum: { $cond: [{ $eq: ['$severity', 'Critical'] }, 1, 0] },
@@ -169,13 +209,18 @@ export const getDetailedAnalytics = asyncHandler(async (req, res) => {
           _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
           total: { $sum: 1 },
           resolved: {
-            $sum: { $cond: [{ $in: ['$status', ['Fixed', 'Verified', 'Closed']] }, 1, 0] },
+            $sum: { $cond: [{ $in: ['$status', RESOLVED_LIST] }, 1, 0] },
           },
         },
       },
       { $sort: { _id: 1 } },
       { $limit: 12 },
     ]),
+    CodeSubmission.find({ owner: ownerId, mode: 'review', qualityScore: { $ne: null } })
+      .sort({ createdAt: 1 })
+      .limit(12)
+      .select('language qualityScore createdAt')
+      .lean(),
   ]);
 
   res.json({
@@ -187,6 +232,10 @@ export const getDetailedAnalytics = asyncHandler(async (req, res) => {
       commonErrorTypes: commonErrorTypes.map((e) => ({ category: e._id || 'General', count: e.count })),
       projectStats,
       monthlyTrends: monthlyTrends.map((m) => ({ month: m._id, total: m.total, resolved: m.resolved })),
+      codeQualityTrends: codeQualityTrends.map((c, idx) => ({
+        label: `${c.language} #${idx + 1}`,
+        score: c.qualityScore,
+      })),
     },
   });
 });

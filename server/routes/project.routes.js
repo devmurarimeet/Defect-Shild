@@ -5,6 +5,7 @@ import {
   getProject,
   updateProject,
   deleteProject,
+  seedMyDemoData,
 } from '../controllers/project.controller.js';
 import { authenticateUser } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validateRequest.js';
@@ -13,6 +14,7 @@ import { createProjectSchema, updateProjectSchema } from '../validators/project.
 const router = Router();
 
 router.use(authenticateUser);
+router.post('/seed-demo', seedMyDemoData);
 router.route('/').get(listProjects).post(validateRequest(createProjectSchema), createProject);
 router
   .route('/:id')

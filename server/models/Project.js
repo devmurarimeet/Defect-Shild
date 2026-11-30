@@ -27,6 +27,19 @@ const projectSchema = new mongoose.Schema(
       trim: true,
       maxlength: 40,
     },
+    techStack: {
+      type: [String],
+      default: [],
+    },
+    teamMembers: {
+      type: [String],
+      default: [],
+    },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     repositoryUrl: {
       type: String,
       trim: true,

@@ -10,28 +10,30 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]';
 
   const variants = {
     primary:
-      'bg-[var(--accent-primary)] text-slate-950 hover:brightness-110 font-semibold',
+      'bg-[#7138E8] text-white hover:bg-[#5E28D1] shadow-sm shadow-[#7138E8]/25',
+    orange:
+      'bg-[#FF851B] text-white hover:bg-[#E8740E] shadow-sm shadow-[#FF851B]/25',
     secondary:
-      'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]',
+      'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#7138E8] hover:bg-[var(--bg-secondary)]/50',
     ghost:
-      'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]',
+      'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]',
     danger:
-      'bg-[var(--status-critical)]/15 text-[var(--status-critical)] border border-[var(--status-critical)]/40 hover:bg-[var(--status-critical)]/25',
+      'bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/30 hover:bg-[#EF4444]/20',
   };
 
   const sizes = {
-    sm: 'px-2.5 py-1.5 text-xs',
-    md: 'px-3.5 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-sm',
+    sm: 'px-3 py-1.5 text-xs',
+    md: 'px-4 py-2 text-sm',
+    lg: 'px-6 py-3 text-sm',
   };
 
   return (
     <button
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${base} ${variants[variant] || variants.primary} ${sizes[size]} ${className}`}
       disabled={disabled}
       {...props}
     >
@@ -40,10 +42,10 @@ export function Button({
   );
 }
 
-export function Card({ children, className = '', padding = 'p-5' }) {
+export function Card({ children, className = '', padding = 'p-5', interactive = false }) {
   return (
     <div
-      className={`bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg ${padding} ${className}`}
+      className={`aurora-card ${interactive ? 'aurora-card-interactive' : ''} ${padding} ${className}`}
     >
       {children}
     </div>
@@ -53,23 +55,24 @@ export function Card({ children, className = '', padding = 'p-5' }) {
 export function Badge({ children, tone = 'neutral', className = '' }) {
   const tones = {
     neutral: 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
-    Critical: 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/35',
-    High: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/35',
-    Medium: 'bg-[#3B82F6]/15 text-[#3B82F6] border-[#3B82F6]/35',
-    Low: 'bg-[#94A3B8]/15 text-[var(--text-secondary)] border-[var(--border-subtle)]',
-    Open: 'bg-[#3B82F6]/15 text-[#3B82F6] border-[#3B82F6]/35',
-    'In Progress': 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/35',
-    Fixed: 'bg-[#14B8A6]/15 text-[#14B8A6] border-[#14B8A6]/35',
-    Verified: 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/35',
+    Critical: 'bg-[#EF4444]/10 text-[#DC2626] border-[#EF4444]/30',
+    High: 'bg-[#FF851B]/12 text-[#D96B08] border-[#FF851B]/35',
+    Medium: 'bg-[#7138E8]/10 text-[#7138E8] border-[#7138E8]/30',
+    Low: 'bg-[#64748B]/10 text-[var(--text-secondary)] border-[var(--border-subtle)]',
+    Open: 'bg-[#7138E8]/10 text-[#7138E8] border-[#7138E8]/30',
+    'In Progress': 'bg-[#F59E0B]/12 text-[#D97706] border-[#F59E0B]/35',
+    Fixed: 'bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/30',
+    Verified: 'bg-[#16A34A]/15 text-[#15803D] border-[#16A34A]/35',
     Closed: 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
-    Info: 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/35',
-    success: 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/35',
-    accent: 'bg-[#14B8A6]/15 text-[#14B8A6] border-[#14B8A6]/35',
+    Info: 'bg-[#9B6DFF]/12 text-[#7138E8] border-[#9B6DFF]/35',
+    success: 'bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/30',
+    accent: 'bg-[#F3F0FF] text-[#7138E8] border-[#9B6DFF]/30',
+    orange: 'bg-[#FF851B]/12 text-[#D96B08] border-[#FF851B]/35',
   };
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded border ${
+      className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-md border ${
         tones[tone] || tones.neutral
       } ${className}`}
     >
@@ -82,15 +85,15 @@ export function Input({ label, error, className = '', ...props }) {
   return (
     <label className="block space-y-1.5">
       {label && (
-        <span className="block text-xs font-medium text-[var(--text-secondary)]">
+        <span className="block text-xs font-semibold text-[var(--text-primary)]">
           {label}
         </span>
       )}
       <input
-        className={`w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-primary)] focus:outline-none ${className}`}
+        className={`w-full px-3.5 py-2.5 text-sm rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[#7138E8] focus:ring-2 focus:ring-[#7138E8]/15 focus:outline-none transition-all ${className}`}
         {...props}
       />
-      {error && <span className="block text-xs text-[var(--status-critical)]">{error}</span>}
+      {error && <span className="block text-xs font-medium text-[#EF4444]">{error}</span>}
     </label>
   );
 }
@@ -99,12 +102,12 @@ export function Select({ label, children, className = '', ...props }) {
   return (
     <label className="block space-y-1.5">
       {label && (
-        <span className="block text-xs font-medium text-[var(--text-secondary)]">
+        <span className="block text-xs font-semibold text-[var(--text-primary)]">
           {label}
         </span>
       )}
       <select
-        className={`w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none ${className}`}
+        className={`w-full px-3.5 py-2.5 text-sm rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:border-[#7138E8] focus:ring-2 focus:ring-[#7138E8]/15 focus:outline-none transition-all ${className}`}
         {...props}
       >
         {children}
@@ -117,12 +120,12 @@ export function Textarea({ label, mono = false, className = '', ...props }) {
   return (
     <label className="block space-y-1.5">
       {label && (
-        <span className="block text-xs font-medium text-[var(--text-secondary)]">
+        <span className="block text-xs font-semibold text-[var(--text-primary)]">
           {label}
         </span>
       )}
       <textarea
-        className={`w-full px-3 py-2 text-sm rounded-md bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-primary)] focus:outline-none ${
+        className={`w-full px-3.5 py-2.5 text-sm rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[#7138E8] focus:ring-2 focus:ring-[#7138E8]/15 focus:outline-none transition-all ${
           mono ? 'font-mono text-xs leading-relaxed' : ''
         } ${className}`}
         {...props}
@@ -143,7 +146,7 @@ export function CopyButton({ text, label = 'Copy' }) {
 
   return (
     <Button type="button" variant="secondary" size="sm" onClick={handleCopy}>
-      {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
     </Button>
   );
@@ -151,13 +154,13 @@ export function CopyButton({ text, label = 'Copy' }) {
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[var(--border-subtle)] rounded-lg bg-[var(--bg-secondary)]/40">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-6 border border-dashed border-[var(--border-subtle)] rounded-xl bg-[var(--bg-secondary)]/60">
       {Icon && (
-        <div className="w-10 h-10 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center mb-3">
-          <Icon className="w-5 h-5 text-[var(--accent-primary)]" />
+        <div className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm flex items-center justify-center mb-3">
+          <Icon className="w-5 h-5 text-[#7138E8]" />
         </div>
       )}
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+      <h3 className="text-sm font-bold text-[var(--text-primary)]">{title}</h3>
       <p className="text-xs text-[var(--text-secondary)] max-w-md mt-1 mb-4">{description}</p>
       {action}
     </div>
@@ -167,7 +170,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 export function ErrorBanner({ message, onRetry }) {
   if (!message) return null;
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/35 text-sm text-[#EF4444]">
+    <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/30 text-sm text-[#DC2626] font-medium">
       <div className="flex items-center gap-2.5">
         <AlertTriangle className="w-4 h-4 shrink-0" />
         <span>{message}</span>
@@ -185,7 +188,7 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[var(--border-subtle)]">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">{title}</h1>
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)]">{title}</h1>
         {subtitle && <p className="text-sm text-[var(--text-secondary)] mt-0.5">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2.5 shrink-0">{actions}</div>}
@@ -194,5 +197,5 @@ export function PageHeader({ title, subtitle, actions }) {
 }
 
 export function Skeleton({ className = 'h-20 w-full' }) {
-  return <div className={`animate-pulse rounded-md bg-[var(--bg-surface)] ${className}`} />;
+  return <div className={`animate-pulse rounded-xl bg-[var(--bg-secondary)] ${className}`} />;
 }

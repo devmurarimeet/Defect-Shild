@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 export const BUG_SEVERITIES = ['Critical', 'High', 'Medium', 'Low'];
-export const BUG_STATUSES = ['Open', 'In Progress', 'Fixed', 'Verified', 'Closed'];
+export const BUG_STATUSES = ['Open', 'In Progress', 'Fixed', 'Resolved', 'Verified', 'Closed'];
 
 const bugSchema = new mongoose.Schema(
   {
@@ -72,6 +72,42 @@ const bugSchema = new mongoose.Schema(
     resolvedAt: {
       type: Date,
       default: null,
+    },
+    bugCode: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    category: {
+      type: String,
+      trim: true,
+      default: 'Backend Errors',
+    },
+    priority: {
+      type: String,
+      enum: ['P0', 'P1', 'P2', 'P3'],
+      default: 'P2',
+    },
+    assignedTo: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    reportedBy: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    resolutionNotes: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+      default: '',
+    },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
   },
   {

@@ -25,6 +25,7 @@ api.interceptors.response.use(
       const currentPath = window.location.pathname;
       if (currentPath.startsWith('/app')) {
         localStorage.removeItem('ds_token');
+        window.location.replace('/login');
       }
     }
     const message =

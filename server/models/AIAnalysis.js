@@ -36,7 +36,7 @@ const aiAnalysisSchema = new mongoose.Schema(
     language: {
       type: String,
       trim: true,
-      maxlength: 40,
+      maxlength: 80,
       default: 'JavaScript',
       index: true,
     },
@@ -72,6 +72,11 @@ const aiAnalysisSchema = new mongoose.Schema(
       default: 'General',
     },
     isSaved: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isDemo: {
       type: Boolean,
       default: false,
       index: true,

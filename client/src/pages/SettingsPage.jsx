@@ -73,8 +73,8 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select label="Interface Theme" value={theme} onChange={(e) => setTheme(e.target.value)}>
-              <option value="dark">Obsidian Dark (Default)</option>
-              <option value="light">Obsidian Light</option>
+              <option value="light">Aurora Purple (Default)</option>
+              <option value="dark">Deep Indigo Dark</option>
             </Select>
             <Select label="AI Explanation Depth" value={aiDetailLevel} onChange={(e) => setAiDetailLevel(e.target.value)}>
               <option value="detailed">Detailed (Root Cause + Prevention)</option>

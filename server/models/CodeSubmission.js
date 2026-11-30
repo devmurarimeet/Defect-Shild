@@ -70,6 +70,14 @@ const codeSubmissionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    readabilityScore: { type: Number, min: 0, max: 100, default: null },
+    performanceScore: { type: Number, min: 0, max: 100, default: null },
+    securityScore: { type: Number, min: 0, max: 100, default: null },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   {
     timestamps: true,
